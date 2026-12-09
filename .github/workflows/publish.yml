@@ -1,0 +1,23 @@
+name: publish-live
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: swap index.html
+        run: |
+          set -e
+          src="5-pkg17-index.html"
+          test -f "$src"
+          cp "$src" index.html
+          git rm -q --ignore-unmatch 2-index.html 3-probe.html "$src"
+          git config user.name "publish-bot"
+          git config user.email "publish-bot@users.noreply.github.com"
+          git add -A
+          git commit -m "Publish pkg17 cd01f8c as index.html; remove upload strays"
+          git push
