@@ -1,0 +1,23 @@
+name: publish
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: promote newest upload
+        run: |
+          set -e
+          for target in index.html favicon.svg; do
+            newest=$(ls -1 *-"$target" 2>/dev/null | sort -V | tail -1 || true)
+            if [ -n "$newest" ]; then cp -f "$newest" "$target"; fi
+          done
+          git rm -q --ignore-unmatch *-index.html *-favicon.svg || true
+          git config user.name "instinct-deploy"
+          git config user.email "instinct-deploy@users.noreply.github.com"
+          git add -A
+          git commit -m "publish build" || echo "nothing to commit"
+          git push
