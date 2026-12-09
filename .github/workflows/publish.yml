@@ -1,0 +1,25 @@
+name: publish-build
+on:
+  push:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Copy staged build over the site root
+        run: |
+          set -euo pipefail
+          SRC=$(ls -1 [0-9]*-index.html | sort | tail -1)
+          FAV=$(ls -1 [0-9]*-favicon.svg 2>/dev/null | sort | tail -1 || true)
+          echo "source: $SRC favicon: ${FAV:-none}"
+          cp "$SRC" index.html
+          if [ -n "$FAV" ]; then cp "$FAV" favicon.svg; fi
+          rm -f [0-9]*-index.html [0-9]*-favicon.svg
+          git config user.name "landing-bot"
+          git config user.email "landing-bot@users.noreply.github.com"
+          git add -A
+          git commit -m "Publish $SRC as index.html"
+          git push
