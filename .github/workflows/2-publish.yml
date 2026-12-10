@@ -8,7 +8,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: promote newest upload
+      - name: promote newest upload and add security headers
         run: |
           set -e
           for target in index.html favicon.svg; do
@@ -16,6 +16,28 @@ jobs:
             if [ -n "$newest" ]; then cp -f "$newest" "$target"; fi
           done
           git rm -q --ignore-unmatch *-index.html *-favicon.svg || true
+          python3 - <<'PY'
+          import pathlib
+
+          CSP = (
+              "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://raw.githubusercontent.com; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://futureelitehq.alwaysdata.net wss://futureelitehq.alwaysdata.net https://raw.githubusercontent.com https://*.agora.io wss://*.agora.io https://*.agoraio.cn wss://*.agoraio.cn; worker-src 'self' blob:; base-uri 'none'; form-action 'self'; object-src 'none'"
+          )
+          TAGS = (
+              '    <meta http-equiv="Content-Security-Policy" content="' + CSP + '" />\n'
+              '    <meta name="referrer" content="no-referrer" />\n'
+              '    <script>if (window.top !== window.self) { try { window.top.location.replace(window.self.location.href); } catch (e) { document.documentElement.style.display = "none"; } }</script>\n'
+          )
+          page = pathlib.Path("index.html")
+          html = page.read_text(encoding="utf-8")
+          if "Content-Security-Policy" in html:
+              print("security headers already present")
+          else:
+              anchor = '<link rel="icon" type="image/svg+xml" href="./favicon.svg" />\n'
+              if anchor not in html:
+                  raise SystemExit("icon link not found, refusing to guess")
+              page.write_text(html.replace(anchor, anchor + TAGS, 1), encoding="utf-8")
+              print("security headers injected")
+          PY
           git config user.name "instinct-deploy"
           git config user.email "instinct-deploy@users.noreply.github.com"
           git add -A
