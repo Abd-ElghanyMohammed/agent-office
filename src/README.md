@@ -15,15 +15,21 @@ nowhere else.
 | --- | --- |
 | `login-screen.recovered.jsx` | The login screen component, copied out of the shipped bundle byte for byte on 17 Dec 2026. This is now the reference copy of that screen. |
 | `patch-2026-12-17-byte-sizes.py` | The byte-size change that went live on 17 Dec 2026 (computer and file lists showed `1 KB` for an empty file and `0 KB` for a small one), as anchor and replacement pairs that rebuild the shipped file. |
+| `patch-2026-12-18-floor-collision.py` | Solid desks, side partitions and cubicle front walls, and the walking route in and out of a cubicle. Running it on the build at `a2670a55` reproduces `47279292` byte for byte (checked). |
+| `patch-2026-12-18-floor.py` | The cubicle escape fix and the touch camera changes that went live on 18 Dec 2026. Running it on the build at `47279292` reproduces the shipped file byte for byte (checked). |
 
 ## What is live right now
 
-Commit `a2670a55` (17 Dec 2026, 23:55): the bundle at `f87b256f` plus the
-byte-size edits. Nothing else from that evening is in the live file. A larger
-set of office-floor edits (desk and partition collision, walking route, an
-anti-stuck change) was prepared and staged the same evening but is not shipped,
-because it could not be shown to work from the user's side yet. Until it is
-proven it must not go near `index.html`.
+Commit `858fe198` (18 Dec 2026, 01:56): the build at `47279292` plus the seat pad,
+the touch camera changes, the wider tap tolerance and the bigger touch targets,
+recorded in `patch-2026-12-18-floor.py`.
+
+Before that, `47279292` (18 Dec 2026, 01:47): the office floor with solid desks,
+side partitions and cubicle front walls, an anti-stuck snap that cannot jump
+through furniture, and walking routes that pass through a cubicle entrance.
+The floor work itself is recorded in `patch-2026-12-18-floor-collision.py`.
+
+`a2670a55` (17 Dec 2026, 23:55): byte sizes in the computer and file lists.
 
 ## Rebuilding the shipped file
 
