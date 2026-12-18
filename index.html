@@ -10,7 +10,7 @@
     <meta name="referrer" content="no-referrer" />
     <script>if (window.top !== window.self) { try { window.top.location.replace(window.self.location.href); } catch (e) { document.documentElement.style.display = "none"; } }</script>
     <script>(function(){
-  var B="106cb19bf4a2", K="fe.build.reload", busy=false, stamp=null, left=30, timer=null, bar=null, msg=null, dismissed=false;
+  var B="5b33632f2077", K="fe.build.reload", busy=false, stamp=null, left=30, timer=null, bar=null, msg=null, btn=null, styled=false;
   try{document.documentElement.setAttribute("data-build",B)}catch(e){}
   function typing(){
     var a=document.activeElement; if(!a) return false;
@@ -20,9 +20,9 @@
   function clock(s){return "0:"+(s<10?"0":"")+s}
   function paint(){
     if(!msg) return;
-    if(typing()) msg.textContent="نسخة جديدة نزلت — مستنيينك تخلص الكتابة";
-    else if(document.hidden) msg.textContent="نسخة جديدة نزلت — التحديث لما ترجع للصفحة";
-    else msg.textContent="نسخة جديدة نزلت — التحديث خلال "+clock(Math.max(0,left));
+    if(typing()){msg.textContent="New version available — paused while you type"; msg.style.whiteSpace="normal"}
+    else if(document.hidden){msg.textContent="New version available — updating when you return"; msg.style.whiteSpace="normal"}
+    else {msg.textContent="New version available — refreshing in "+clock(Math.max(0,left)); msg.style.whiteSpace="nowrap"}
   }
   function reload(){
     if(!stamp) return;
@@ -37,23 +37,25 @@
     left-=1; paint();
     if(left<=0){clearInterval(timer);reload()}
   }
+  function style(){
+    if(styled) return; styled=true;
+    var s=document.createElement("style");
+    s.textContent="@keyframes fe-update-slide{from{transform:translateY(-120%);opacity:.4}to{transform:translateY(0);opacity:1}}";
+    document.head.appendChild(s);
+  }
   function build(){
+    style();
     bar=document.createElement("div");
     bar.id="fe-update-bar";
-    bar.setAttribute("dir","rtl");
     bar.setAttribute("role","status");
-    bar.style.cssText="position:fixed;top:0;left:0;right:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;padding:8px 10px;background:#1f2430;color:#f5f7fb;font:13px/1.35 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;box-shadow:0 2px 10px rgba(0,0,0,.4)";
+    bar.style.cssText="position:fixed;top:0;left:0;right:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;padding:6px 10px;background:#1f2430;color:#f5f7fb;font:12px/1.3 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.35);animation:fe-update-slide 240ms ease-out both";
     msg=document.createElement("span");
-    msg.style.cssText="flex:1 1 auto;text-align:center;min-width:180px";
-    var go=document.createElement("button");
-    go.type="button"; go.textContent="تحديث الآن";
-    go.style.cssText="background:#3e485e;color:#fff;border:none;border-radius:8px;padding:6px 12px;font:inherit;cursor:pointer";
-    go.onclick=reload;
-    var x=document.createElement("button");
-    x.type="button"; x.setAttribute("aria-label","إخفاء الشريط"); x.textContent="×";
-    x.style.cssText="background:transparent;border:none;color:#9aa4b8;font:20px/1 system-ui;padding:0 6px;cursor:pointer";
-    x.onclick=function(){dismissed=true;bar.style.display="none"};
-    bar.appendChild(msg); bar.appendChild(go); bar.appendChild(x);
+    msg.style.cssText="flex:0 1 auto;text-align:center";
+    btn=document.createElement("button");
+    btn.type="button"; btn.textContent="Update now";
+    btn.style.cssText="background:#3e485e;color:#fff;border:none;border-radius:6px;padding:4px 10px;font:inherit;cursor:pointer;white-space:nowrap";
+    btn.onclick=reload;
+    bar.appendChild(msg); bar.appendChild(btn);
     document.body.appendChild(bar);
     paint();
   }
@@ -62,7 +64,7 @@
     if(sessionStorage.getItem(K)===s) return;
     if(stamp===s) return;
     stamp=s;
-    if(!bar) build(); else if(dismissed){bar.style.display="flex";dismissed=false;paint()}
+    if(!bar) build();
     if(!timer) timer=setInterval(tick,1000);
     if(!document.hidden && !typing()){left-=1;paint()}
   }
