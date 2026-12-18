@@ -10,7 +10,7 @@
     <meta name="referrer" content="no-referrer" />
     <script>if (window.top !== window.self) { try { window.top.location.replace(window.self.location.href); } catch (e) { document.documentElement.style.display = "none"; } }</script>
     <script>(function(){
-  var B="35a401f754dc", K="fe.build.reload", busy=false, stamp=null, left=30, timer=null, bar=null, msg=null, btn=null, styled=false;
+  var B="eb60d8a16750", K="fe.build.reload", busy=false, stamp=null, left=30, timer=null, bar=null, msg=null, btn=null, styled=false;
   try{document.documentElement.setAttribute("data-build",B)}catch(e){}
   function typing(){
     var a=document.activeElement; if(!a) return false;
@@ -43,6 +43,28 @@
     s.textContent="@keyframes fe-update-slide{from{transform:translateY(-120%);opacity:.4}to{transform:translateY(0);opacity:1}}";
     document.head.appendChild(s);
   }
+
+  function shiftHeader(h){
+    if(!h||h<=0) return;
+    var all=[].slice.call(document.querySelectorAll("button"));
+    var probe=null;
+    for(var i=0;i<all.length;i++){
+      var t=(all[i].innerText||"").trim(), a=all[i].getAttribute("aria-label")||"";
+      if(/^(Sound|Panel|Board|Look|Profile|Sign out|Menu)$/i.test(t)||/sound|side panel|team board|my look|profile|sign out|menu/i.test(a)){probe=all[i];break}
+    }
+    if(!probe) return;
+    var el=probe;
+    while(el&&el!==document.body){
+      var r=el.getBoundingClientRect();
+      if(r.top<=6&&r.width>=Math.min(innerWidth*0.5,420)&&r.height<=160) break;
+      el=el.parentElement;
+    }
+    if(!el||el===document.body||el===bar) return;
+    if(!el.getAttribute("data-fe-shift")){el.setAttribute("data-fe-shift",el.style.transform||"none")}
+    el.style.transition="transform 180ms ease-out";
+    el.style.transform="translateY("+h+"px)";
+  }
+
   function build(){
     style();
     bar=document.createElement("div");
@@ -58,6 +80,7 @@
     bar.appendChild(msg); bar.appendChild(btn);
     document.body.appendChild(bar);
     paint();
+    shiftHeader(bar.getBoundingClientRect().height);
   }
   function announce(s){
     if(!s||s===B) return;
