@@ -1,0 +1,41 @@
+name: unpack bundle
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: unpack newest bundle tarball into the repo root
+        run: |
+          set -euo pipefail
+          newest=$(ls -1 -- *-bundle.tar.gz 2>/dev/null | sort -V | tail -1 || true)
+          if [ -z "$newest" ]; then
+            echo "no *-bundle.tar.gz in the repo root, nothing to unpack"
+            exit 1
+          fi
+          echo "unpacking: $newest"
+          echo "--- archive contents ---"
+          tar -tzf "$newest"
+          echo "--- path safety check ---"
+          tar -tzf "$newest" | sed 's#^\./##' | while IFS= read -r p; do
+            case "$p" in
+              ""|"."|"./") continue ;;
+            esac
+            case "$p" in
+              /*) echo "refusing: absolute path $p"; exit 1 ;;
+              ../*|*/../*|*/..) echo "refusing: parent-relative path $p"; exit 1 ;;
+              .github/*|.github) echo "refusing: archive touches $p"; exit 1 ;;
+            esac
+          done
+          tar -xzf "$newest" --no-same-owner --no-same-permissions
+          rm -f -- "$newest"
+          echo "--- tree after extraction ---"
+          git status --porcelain
+          git config user.name "instinct-deploy"
+          git config user.email "instinct-deploy@users.noreply.github.com"
+          git add -A
+          git commit -m "unpack bundle: assets and bundle index.html"
+          git push
