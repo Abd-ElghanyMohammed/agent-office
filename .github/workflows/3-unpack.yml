@@ -11,9 +11,9 @@ jobs:
       - name: unpack newest bundle tarball into the repo root
         run: |
           set -euo pipefail
-          newest=$(ls -1 -- *-bundle.tar.gz 2>/dev/null | sort -V | tail -1 || true)
+          newest=$(ls -1 -- *bundle.tar.gz 2>/dev/null | sort -V | tail -1 || true)
           if [ -z "$newest" ]; then
-            echo "no *-bundle.tar.gz in the repo root, nothing to unpack"
+            echo "no *bundle.tar.gz in the repo root, nothing to unpack"
             exit 1
           fi
           echo "unpacking: $newest"
