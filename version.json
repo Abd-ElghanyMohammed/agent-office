@@ -1,1 +1,8 @@
-{"build":"1999014d9397","commit":"c5889397641e","branch":"standup-map","dirty":false,"builtAt":"2026-12-19T16:13:00.589Z","parent":"8c4ce7b72927"}
+{
+  "build": "4df69cb9ad32",
+  "commit": "4df69cb9ad32a54c0b4a3dac37f67886b0a32d13",
+  "branch": "ship/duel-into-app",
+  "dirty": false,
+  "builtAt": "2026-12-24T13:33:01.325Z",
+  "parent": "b13dad93d97a4e21a32326b333ab375fdf27444b"
+}
